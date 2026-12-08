@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FolioQA — Document Q&amp;A, Study &amp; Collaboration</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <style>
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Auth Screen -->
+    <section id="auth-view" class="auth-shell">
+      <div class="auth-card">
+        <div class="brand-mark">FolioQA</div>
+        <p class="brand-subtitle">
+          Grounded document Q&amp;A, structured study answers, and session
+          quizzes.
+        </p>
+
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button
+            id="tab-login"
+            class="tab-btn active"
+            type="button"
+            role="tab"
+            aria-selected="true"
+          >
+            Sign In
+          </button>
+          <button
+            id="tab-register"
+            class="tab-btn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+          >
+            Create Account
+          </button>
+        </div>
+
+        <form id="auth-form" class="auth-form" novalidate>
+          <div id="username-group" class="form-group hidden">
+            <label for="auth-username">Username</label>
+            <input
+              id="auth-username"
+              type="text"
+              placeholder="Your name (e.g., Shashank K)"
+              autocomplete="name"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="auth-email">Email</label>
+            <input
+              id="auth-email"
+              type="email"
+              placeholder="you@example.com"
+              required
+              autocomplete="email"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="auth-password">Password</label>
+            <input
+              id="auth-password"
+              type="password"
+              placeholder="Minimum 6 characters"
+              required
+              autocomplete="current-password"
+            />
+          </div>
+
+          <p id="auth-error" class="error-text hidden" role="alert"></p>
+          <button id="auth-submit" class="btn-primary full-width" type="submit">
+            Sign In
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <div id="app-view" class="app-shell hidden">
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <div class="brand-mark">FolioQA</div>
+          <button
+            id="new-session-btn"
+            class="btn-primary full-width"
+            type="button"
+          >
+            + New Chat
+          </button>
+        </div>
+
+        <div class="sidebar-section-label">My History</div>
+        <ul id="session-list" class="session-list"></ul>
+
+        <div class="sidebar-footer">
+          <div id="user-badge" class="user-badge">Shashank K</div>
+          <button id="logout-btn" class="btn-ghost" type="button">
+            Log Out
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div class="topbar-title-group">
+            <h1 id="active-session-title" class="session-title">
+              Select or create a chat
+            </h1>
+            <div
+              id="mode-switcher"
+              class="mode-switcher"
+              role="group"
+              aria-label="Chat mode"
+            >
+              <button
+                id="mode-chatbot"
+                class="mode-btn active"
+                data-mode="chatbot"
+                type="button"
+              >
+                General Chat
+              </button>
+              <button
+                id="mode-qa"
+                class="mode-btn"
+                data-mode="qa"
+                type="button"
+              >
+                Document Q&amp;A
+              </button>
+            </div>
+          </div>
+
+          <div class="topbar-controls">
+            <label class="upload-label" for="pdf-input">
+              <span>Upload PDF</span>
+              <input
+                id="pdf-input"
+                type="file"
+                accept=".pdf,application/pdf"
+                hidden
+              />
+            </label>
+            <button id="open-quiz-btn" class="btn-secondary" type="button">
+              Generate Quiz
+            </button>
+          </div>
+        </header>
+
+        <div id="doc-strip" class="doc-strip">
+          <span class="doc-strip-label">Session PDFs:</span>
+          <div id="doc-list" class="doc-list">None uploaded yet</div>
+        </div>
+
+        <div id="workspace-body" class="workspace-body">
+          <section id="chat-pane" class="chat-pane">
+            <div id="messages-container" class="messages-container">
+              <div class="empty-state">
+                Start a conversation in <strong>General Chat</strong>, or upload
+                a PDF and switch to <strong>Document Q&amp;A</strong> for cited
+                answers from your files.
+              </div>
+            </div>
+
+            <form id="chat-form" class="chat-form">
+              <textarea
+                id="chat-input"
+                rows="2"
+                placeholder="Ask a question or request a structured explanation... (Enter to send, Shift+Enter for new line)"
+                required
+              ></textarea>
+              <button id="send-btn" class="btn-primary" type="submit">
+                Send
+              </button>
+            </form>
+          </section>
+
+          <section id="quiz-pane" class="quiz-pane hidden">
+            <div class="quiz-header">
+              <div>
+                <h2>Session Quiz</h2>
+                <p id="quiz-doc-summary" class="quiz-subtitle">
+                  Reads from your uploaded session PDFs.
+                </p>
+              </div>
+              <button id="close-quiz-btn" class="btn-ghost" type="button">
+                Back to Chat
+              </button>
+            </div>
+
+            <form id="quiz-config-form" class="quiz-config">
+              <input
+                id="quiz-topic"
+                type="text"
+                placeholder="Optional topic focus (e.g., architecture, metrics)"
+              />
+              <select id="quiz-count" aria-label="Number of quiz questions">
+                <option value="3">3 Questions</option>
+                <option value="5" selected>5 Questions</option>
+                <option value="8">8 Questions</option>
+              </select>
+              <button
+                id="generate-quiz-submit"
+                class="btn-primary"
+                type="submit"
+              >
+                Generate Quiz
+              </button>
+            </form>
+
+            <div id="quiz-status" class="status-note hidden"></div>
+            <div id="quiz-questions" class="quiz-questions"></div>
+            <div id="quiz-score" class="quiz-score hidden"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
